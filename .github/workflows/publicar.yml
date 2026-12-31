@@ -1,0 +1,43 @@
+# Põe no ar só a pasta app/, depois que os testes passam.
+# Precisa de Settings > Pages > Source: GitHub Actions.
+name: Publicar o aplicativo
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/publicar.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm run teste
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app
+  publicar:
+    needs: testar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - id: pagina
+        uses: actions/deploy-pages@v5
