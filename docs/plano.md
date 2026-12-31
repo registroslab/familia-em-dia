@@ -82,9 +82,13 @@ O app no GitHub só consegue chamar a API se o acesso for "Qualquer pessoa". A p
 3. **Pessoas vivas.** Sugestão: quem tem só leitura vê os vivos sem data de nascimento, notas e local, e menores aparecem só como "filho" ou "filha". O corte deve ser feito no servidor. Quem não tem falecimento registrado e nasceu há menos de 110 anos, ou está sem data, conta como vivo.
 4. **Loja de aplicativos.** Não é necessária: o PWA instala direto do navegador.
 
+## Feito depois da fase 4
+
+- Parentesco entre duas pessoas quaisquer: botão "Parentesco com…" na tela Família
+- Cópia semanal da planilha: executar `ativarCopiaSemanal()` uma vez no editor
+
 ## Ideias para depois
 
 - Exportar em GEDCOM, o formato que o FamilySearch e outros programas leem
 - Foto da pessoa e da página do livro
-- Calcular o parentesco entre duas pessoas quaisquer
 - Mapa dos lugares de origem

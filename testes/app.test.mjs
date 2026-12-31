@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { criarServidor, RAIZ } from './simulador.mjs';
 import { criarApi, montarArvore } from '../app/js/dados.js';
-import { contarDescendentes, fonte, geracoes, parentesco, procurar, repetidos, subir } from '../app/js/calculos.js';
+import { contarDescendentes, fonte, geracoes, parentesco, parentescoEntre, procurar, repetidos, subir } from '../app/js/calculos.js';
 import { telaFamilia } from '../app/js/telas/familia.js';
 import { telaAntepassados } from '../app/js/telas/antepassados.js';
 import { telaDescendentes } from '../app/js/telas/descendentes.js';
@@ -54,6 +54,22 @@ test('tios, sobrinhos, primos, cônjuge e quem não é parente', async () => {
   assert.match(parentesco(a, 'P00001', 'P00011'), /^Sem parentesco/);
   assert.equal(parentesco(a, 'P00001', 'P00001'), '');
   assert.equal(parentesco(a, '', 'P00001'), '');
+});
+
+test('parentesco entre duas pessoas quaisquer, com os dois nomes', async () => {
+  const a = await crescer(['filho', 'P00004', 'Tia Exemplo', 'U00002'], ['filho', 'P00013', 'Primo Exemplo'], ['filho', 'P00014', 'Filho do Primo Exemplo']);
+  const n = i => a.P[i].nome, ver = (de, para) => parentescoEntre(a, de, para);
+  assert.equal(ver('P00001', 'P00008'), `${n('P00008')} é bisavô ou bisavó de ${n('P00001')}`);
+  assert.equal(ver('P00008', 'P00001'), `${n('P00001')} é bisneto ou bisneta de ${n('P00008')}`);
+  assert.ok(ver('P00001', 'P00010').startsWith(`${n('P00010')} é irmão ou irmã de ${n('P00001')} (antepassado em comum: `));
+  assert.ok(ver('P00001', 'P00013').startsWith(`Tia Exemplo é tio ou tia de ${n('P00001')}`));
+  assert.ok(ver('P00013', 'P00001').startsWith(`${n('P00001')} é sobrinho ou sobrinha de Tia Exemplo`));
+  assert.ok(ver('P00001', 'P00014').startsWith(`Primo Exemplo é primo ou prima de 1º grau de ${n('P00001')}`));
+  assert.ok(ver('P00001', 'P00015').includes('1º grau, com 1 geração de diferença, de '));
+  assert.match(ver('P00002', 'P00003'), /é cônjuge e também primo ou prima de 1º grau de /);
+  assert.equal(ver('P00004', 'P00005'), `${n('P00005')} é cônjuge de ${n('P00004')}`);
+  assert.match(ver('P00001', 'P00011'), /^Sem parentesco encontrado entre /);
+  assert.equal(ver('P00001', 'P00001'), '');
 });
 
 // ===== Busca e fonte =====

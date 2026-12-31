@@ -66,3 +66,28 @@ test('leitura de fotos: só o dono ou um gatilho de verdade', () => {
   assert.throws(() => s.chamar('importarFotos', { triggerUid: '111' }), /PASTA_FOTOS_ID/);
   assert.throws(() => criarServidor().chamar('importarFotos'), /PASTA_FOTOS_ID/);
 });
+
+test('cópia semanal: guarda as 8 últimas, não mexe em outro arquivo e não repete o gatilho', () => {
+  const s = criarServidor();
+  s.chamar('ativarCopiaSemanal');
+  s.chamar('ativarCopiaSemanal');
+  assert.deepEqual(s.gatilhos.map(g => g.funcao), ['copiarPlanilhaSemanal']);
+  for (let i = 0; i < 9; i++) s.chamar('copiarPlanilhaSemanal');
+  const copias = Object.values(s.arquivos).filter(a => a.pasta);
+  assert.deepEqual(copias.map(c => c.lixo), [true, true, true, ...Array(8).fill(false)]);
+  assert.equal(s.arquivos.planilha.lixo, false);
+  Object.values(s.arquivos).find(a => a.ehPasta).lixo = true; // pasta apagada: cria outra
+  s.chamar('copiarPlanilhaSemanal');
+  assert.equal(Object.values(s.arquivos).filter(a => a.ehPasta).length, 2);
+  assert.equal(JSON.parse(s.props.COPIAS_IDS).length, 8);
+});
+
+test('cópia semanal: só o dono ou o gatilho de verdade', () => {
+  const s = criarServidor({ dono: false, gatilhos: [{ id: '111', funcao: 'copiarPlanilhaSemanal' }] });
+  for (const f of ['ativarCopiaSemanal', 'desativarCopiaSemanal', 'copiarPlanilhaSemanal']) assert.throws(() => s.chamar(f, { triggerUid: 'inventado' }), /só para o dono/);
+  assert.throws(() => s.chamar('copiarPlanilhaSemanal'), /só para o dono/);
+  assert.equal(Object.keys(s.arquivos).length, 1);
+  s.chamar('copiarPlanilhaSemanal', { triggerUid: '111' });
+  assert.equal(Object.values(s.arquivos).filter(a => a.pasta).length, 1);
+  assert.equal(s.api({ acao: 'copiarPlanilhaSemanal', codigo: 'codigo-de-edicao' }).ok, false);
+});

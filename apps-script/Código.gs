@@ -1,7 +1,8 @@
 // =============================================================================
 //  FAMÍLIA EM DIA — planilha + página da web
 //  Projeto pessoal
-//  Versão: 1.6 | Dezembro 2026
+//  Versão: 1.7 | Dezembro 2026
+//  + Cópia de segurança da planilha toda semana: ativarCopiaSemanal()
 //  + Os nomes dos livros saíram do código: ficam na propriedade LIVROS
 //  + A página passa a se chamar Família em Dia
 //  + API para o aplicativo (doPost), com lista fechada de ações e sempre com código
@@ -60,6 +61,10 @@ const CONFIG = {
   PROP_VERSAO: 'VERSAO_DADOS',          // contador de gravações, preenchido sozinho // + NOVO
   PROP_PEDIDOS: 'PEDIDOS_FEITOS',       // últimos pedidos da API já gravados, preenchido sozinho // + NOVO
   PROP_ULTIMO: 'ULTIMO_ID_',            // + P ou U: maior id já usado, preenchido sozinho // + NOVO
+  PROP_COPIAS: 'COPIAS_IDS',            // cópias feitas pela rotina semanal, preenchido sozinho // + NOVO
+  PROP_PASTA_COPIAS: 'COPIAS_PASTA_ID', // pasta das cópias, preenchido sozinho // + NOVO
+  PASTA_COPIAS: 'Família em Dia: cópias da planilha', // + NOVO
+  COPIAS_GUARDADAS: 8,                  // cerca de dois meses // + NOVO
   ABAS: { PESSOAS: 'Pessoas', UNIOES: 'Unioes', TEXTOS: 'Textos', HISTORICO: 'Historico' }, // + NOVO
   // As fotos precisam se chamar "Páginas 302-303.jpg" ou "Página 937.jpg"
   NOME_FOTO: /^P[aá]ginas?\s*(\d{1,4})(?:\s*[-–]\s*(\d{1,4}))?/i,
@@ -617,6 +622,58 @@ function pastaFotos_() {
   const id = prop_(CONFIG.PROP_PASTA);
   if (!id) throw new Error(`Cadastre ${CONFIG.PROP_PASTA} em Configurações do projeto > Propriedades do script.`);
   return DriveApp.getFolderById(id);
+}
+
+// =============================================================================
+//  CÓPIA SEMANAL — planilha inteira, numa pasta particular do Drive // + NOVO
+// =============================================================================
+/** Liga a cópia no domingo de madrugada e já faz a primeira. Rodar de novo não duplica o gatilho. */ // + NOVO
+function ativarCopiaSemanal() { // + NOVO
+  exigirDono_();
+  apagarGatilhos_('copiarPlanilhaSemanal');
+  ScriptApp.newTrigger('copiarPlanilhaSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(3).create();
+  copiarPlanilhaSemanal();
+}
+
+/** Desliga a cópia. As que já existem ficam no Drive. */ // + NOVO
+function desativarCopiaSemanal() { // + NOVO
+  exigirDono_();
+  apagarGatilhos_('copiarPlanilhaSemanal');
+}
+
+/** Rotina do gatilho. Se falhar, o erro sobe e o Google avisa por e-mail. */ // + NOVO
+function copiarPlanilhaSemanal(e) { // + NOVO
+  if (!gatilhoReal_(e, 'copiarPlanilhaSemanal')) exigirDono_();
+  return comLog_(copiarPlanilha_);
+}
+
+/** Só vão para a lixeira cópias que esta rotina criou: os IDs ficam nas Propriedades do script. */ // + NOVO
+function copiarPlanilha_() { // + NOVO
+  const props = PropertiesService.getScriptProperties();
+  const nome = 'Família em Dia, cópia de ' + Utilities.formatDate(new Date(), 'America/Fortaleza', 'yyyy-MM-dd HH:mm');
+  const copia = DriveApp.getFileById(planilha_().getId()).makeCopy(nome, pastaCopias_(props));
+  const ids = JSON.parse(prop_(CONFIG.PROP_COPIAS) || '[]').concat(copia.getId());
+  props.setProperty(CONFIG.PROP_COPIAS, JSON.stringify(ids)); // anota antes de limpar: se parar aqui, nada se perde
+  const antigas = ids.slice(0, -CONFIG.COPIAS_GUARDADAS);
+  antigas.forEach(id => {
+    try { DriveApp.getFileById(id).setTrashed(true); } catch (e) { /* já apagada à mão */ }
+  });
+  props.setProperty(CONFIG.PROP_COPIAS, JSON.stringify(ids.slice(-CONFIG.COPIAS_GUARDADAS)));
+  const msg = `Cópia feita. Guardadas: ${Math.min(ids.length, CONFIG.COPIAS_GUARDADAS)}. Para a lixeira: ${antigas.length}.`;
+  Logger.log('[OK] ' + msg);
+  return { itens: 1, mensagem: msg };
+}
+
+/** Criada na primeira vez, ou se a anterior foi apagada. */ // + NOVO
+function pastaCopias_(props) { // + NOVO
+  const id = prop_(CONFIG.PROP_PASTA_COPIAS);
+  try {
+    const pasta = id && DriveApp.getFolderById(id);
+    if (pasta && !pasta.isTrashed()) return pasta;
+  } catch (e) { /* apagada de vez: cria outra */ }
+  const nova = DriveApp.createFolder(CONFIG.PASTA_COPIAS);
+  props.setProperty(CONFIG.PROP_PASTA_COPIAS, nova.getId());
+  return nova;
 }
 
 // =============================================================================

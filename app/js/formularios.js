@@ -1,6 +1,6 @@
 // Janelas de incluir, editar e remover. "salvar(acao, dados)" grava e atualiza a árvore.
 import { $, esc, lembrar, semSigla } from './util.js';
-import { outro, procurar, resumo } from './calculos.js';
+import { outro, parentescoEntre, procurar, resumo } from './calculos.js';
 import { VERSAO } from './versao.js';
 
 const CAMPOS = ['nome', 'nasc', 'falec', 'local', 'notas'];
@@ -102,6 +102,33 @@ export function formJuntar(arv, fica, sai, salvar) {
   abrir(arv, 'Juntar os dois cadastros?', linha('Fica', fica) + linha('Sai', sai)
     + '<p>Os casamentos e filhos dos dois ficam em um só. O que só o segundo tiver passa para o primeiro; quando os dois tiverem o mesmo campo preenchido, vale o do primeiro. Isso não pode ser desfeito pelo aplicativo.</p>',
   () => salvar('mesclarPessoas', { fica, sai }), 'Juntar');
+}
+
+/** Só consulta: escolhe outra pessoa e mostra o que ela é de quem está em foco. */
+export function formParentesco(arv, id) {
+  const j = $('#janela');
+  j.innerHTML = `<form><h2 id="janela-titulo">Parentesco com ${esc(arv.P[id].nome)}</h2>
+    ${entrada('Outra pessoa', 'outra', '', 'type="search" placeholder="Nome de quem está na árvore" autocomplete="off"')}
+    <div class="lista" hidden></div><p class="laco" role="status"></p>
+    <div class="acoes"><button type="button" class="bt" data-fechar>Fechar</button></div></form>`;
+  const f = j.querySelector('form'), lista = f.querySelector('.lista'), laco = f.querySelector('.laco');
+  f.onsubmit = e => e.preventDefault();
+  f.oninput = e => {
+    const texto = e.target.value, l = procurar(arv, texto, 9).filter(i => i !== id).slice(0, 8);
+    laco.textContent = '';
+    lista.hidden = texto.trim().length < 2;
+    lista.innerHTML = l.map(i => linhaBusca(arv, i)).join('') || '<p>Ninguém com esse nome.</p>';
+  };
+  f.onclick = e => {
+    if (e.target.closest('[data-fechar]')) { j.close(); return; }
+    const b = e.target.closest('[data-id]');
+    if (!b) return;
+    lista.hidden = true;
+    f.elements.outra.value = arv.P[b.dataset.id].nome;
+    laco.textContent = parentescoEntre(arv, id, b.dataset.id) + '.';
+  };
+  j.oncancel = null;
+  if (!j.open) j.showModal();
 }
 
 export function formAparelho(arv, atualizada, enviar) {

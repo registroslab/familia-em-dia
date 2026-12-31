@@ -150,4 +150,4 @@ Diretos e em português do Brasil. Só a primeira letra maiúscula em títulos e
 |---|---|---|
 | Casa | Pronto | Adaptadas e publicadas em 31/12/2026 |
 | Família | Pronto | Adaptadas e publicadas em 31/12/2026 |
-| Séries | Pronto | A adaptar (3º) |
+| Séries | Pronto | Adaptadas e publicadas em 31/12/2026 |

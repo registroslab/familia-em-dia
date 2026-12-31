@@ -29,6 +29,7 @@ function pessoa(arv, id, eu, temPais) {
     arv.edita && '<button class="bt forte" data-add="filho">Adicionar filho</button><button class="bt" data-add="conjuge">Adicionar cônjuge</button>',
     arv.edita && temPais && '<button class="bt" data-add="irmao">Adicionar irmão</button>',
     arv.edita && '<button class="bt" data-editar>Editar</button>',
+    '<button class="bt" data-parentesco>Parentesco com…</button>',
     id !== eu && '<button class="bt" data-eu>Este sou eu</button>',
     arv.edita && p.origem !== 'Livro' && '<button class="bt perigo" data-remover>Remover</button>'
   ].filter(Boolean).join('');

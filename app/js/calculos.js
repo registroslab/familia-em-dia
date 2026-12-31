@@ -43,6 +43,25 @@ export function parentesco(arv, de, para) {
     + ` (antepassado em comum: ${arv.P[comum].nome})`;
 }
 
+/** O mesmo laço, entre duas pessoas quaisquer: o que "para" é de "de", com os dois nomes por extenso. */
+export function parentescoEntre(arv, de, para) {
+  if (!arv.P[de] || !arv.P[para] || de === para) return '';
+  const X = arv.P[para].nome, Y = arv.P[de].nome, casados = saoCasados(arv, de, para), m = maisPerto(arv, de, para);
+  if (!m) return casados ? `${X} é cônjuge de ${Y}` : `Sem parentesco encontrado entre ${Y} e ${X} nos dados atuais`;
+  const { a, b, comum } = m, longe = (n, lado) => `${n} gerações ${lado}`;
+  let laco;
+  if (!b) laco = ACIMA[a] || 'antepassado, ' + longe(a, 'acima') + ',';
+  else if (!a) laco = ABAIXO[b] || 'descendente, ' + longe(b, 'abaixo') + ',';
+  else if (a === 1 && b === 1) laco = 'irmão ou irmã';
+  else if (a === 1) laco = 'sobrinho ou sobrinha' + (b > 2 ? ` (${longe(b - 1, 'abaixo')})` : '');
+  else if (b === 1) laco = 'tio ou tia' + (a > 2 ? ` (${longe(a - 1, 'acima')})` : '');
+  else {
+    const dif = Math.abs(a - b);
+    laco = `primo ou prima de ${Math.min(a, b) - 1}º grau` + (dif ? `, com ${dif} ${dif > 1 ? 'gerações' : 'geração'} de diferença,` : '');
+  }
+  return `${X} é ${casados ? 'cônjuge e também ' : ''}${laco} de ${Y}` + (a && b ? ` (antepassado em comum: ${arv.P[comum].nome})` : '');
+}
+
 function maisPerto(arv, de, para) {
   const A = subir(arv, de), B = subir(arv, para);
   let m = null;

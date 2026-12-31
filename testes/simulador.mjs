@@ -42,6 +42,18 @@ export function criarServidor({ dono = true, props = {}, gatilhos = [] } = {}) {
   const criarAba = (nome, linhas) => novaAba(linhas, (tipo, linha, col) => { if (gravou.length >= falhas.pararApos) throw new Error('INTERROMPIDO'); relogio.alterada++; gravou.push([nome, tipo, linha, col].filter(x => x !== undefined).join(' ')); });
   const abas = Object.fromEntries(dados.map(x => [x.aba, criarAba(x.aba, x.linhas)]));
   const p = { EU_ID: 'P00001', CODIGO_LEITURA: 'codigo-de-leitura', CODIGO_EDICAO: 'codigo-de-edicao', LIVROS: 'Livro Azul | Livro Verde', ...props };
+  // Drive e gatilhos de mentira, para a cópia semanal
+  const noDrive = { planilha: { lixo: false } };
+  const novoArquivo = o => { const id = 'arq' + Object.keys(noDrive).length; noDrive[id] = { lixo: false, ...o }; return id; };
+  const arquivo = id => {
+    if (!noDrive[id]) throw new Error('não existe');
+    return {
+      getId: () => id, isTrashed: () => noDrive[id].lixo, setTrashed(v) { noDrive[id].lixo = v; },
+      makeCopy: (nome, pasta) => arquivo(novoArquivo({ nome, pasta: pasta.getId() })),
+      getLastUpdated: () => { if (falhas.semDrive) throw new Error('Drive indisponível'); return new Date(relogio.alterada); }
+    };
+  };
+  const novoGatilho = funcao => { const g = { timeBased: () => g, onWeekDay: () => g, atHour: () => g, after: () => g, create() { gatilhos.push({ id: String(900 + gatilhos.length), funcao }); } }; return g; };
   const trava = { tryLock: () => true, releaseLock() { } };
   const contexto = vm.createContext({
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getId: () => 'planilha', getSheetByName: n => abas[n] || null, insertSheet: n => (abas[n] = criarAba(n)), toast() { } }), flush() { } },
@@ -49,9 +61,9 @@ export function criarServidor({ dono = true, props = {}, gatilhos = [] } = {}) {
     Session: { getActiveUser: () => ({ getEmail: () => (dono ? 'dono@exemplo.com' : '') }), getEffectiveUser: () => ({ getEmail: () => 'dono@exemplo.com' }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => p[k] || null, setProperty(k, v) { p[k] = v; }, setProperties(o) { Object.assign(p, o); } }) },
     CacheService: { getScriptCache: () => ({ get: k => cache[k] ?? null, put(k, v) { cache[k] = v; } }) },
-    DriveApp: { getFileById: () => ({ getLastUpdated: () => { if (falhas.semDrive) throw new Error('Drive indisponível'); return new Date(relogio.alterada); } }) },
+    DriveApp: { getFileById: arquivo, getFolderById: arquivo, createFolder: nome => arquivo(novoArquivo({ nome, ehPasta: true })) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: texto => ({ texto, setMimeType() { return this; } }) },
-    ScriptApp: { getProjectTriggers: () => gatilhos.map(g => ({ getUniqueId: () => g.id, getHandlerFunction: () => g.funcao })), deleteTrigger() { } },
+    ScriptApp: { getProjectTriggers: () => gatilhos.map(g => ({ getUniqueId: () => g.id, getHandlerFunction: () => g.funcao })), deleteTrigger(t) { gatilhos.splice(gatilhos.findIndex(g => g.id === t.getUniqueId()), 1); }, WeekDay: { SUNDAY: 'domingo' }, newTrigger: novoGatilho },
     Utilities: {
       sleep() { }, formatDate: () => '01/01/2026 10:00:00', getUuid: () => crypto.randomUUID(), DigestAlgorithm: { SHA_256: 'sha256' },
       computeDigest: (_, s) => Array.from(new Int8Array(crypto.createHash('sha256').update(s).digest()))
@@ -62,5 +74,5 @@ export function criarServidor({ dono = true, props = {}, gatilhos = [] } = {}) {
   arquivos.forEach(f => vm.runInContext(fs.readFileSync(path.join(PASTA_GAS, f), 'utf8'), contexto, { filename: f }));
   /** Pedido como o do aplicativo, com número próprio se não vier um. Aceita objeto ou texto cru. */
   const api = pedido => JSON.parse(contexto.doPost({ postData: { contents: typeof pedido === 'string' ? pedido : JSON.stringify({ pedido: crypto.randomUUID(), ...pedido }) } }).texto);
-  return { chamar: (fn, ...args) => contexto[fn](...args), api, abas, gravou, registros, relogio, falhas, props: p };
+  return { chamar: (fn, ...args) => contexto[fn](...args), api, abas, gravou, registros, relogio, falhas, props: p, arquivos: noDrive, gatilhos };
 }

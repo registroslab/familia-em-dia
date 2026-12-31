@@ -3,7 +3,7 @@ import { $, esc, esquecerTudo, guardar, lembrar, recado, semSigla } from './util
 import { criarApi, montarArvore } from './dados.js';
 import { apagarArvore, guardarArvore, lerGuardada } from './aparelho.js';
 import { procurar } from './calculos.js';
-import { formAdicionar, formAparelho, formEditar, formJuntar, formRemover, formSair, linhaBusca } from './formularios.js';
+import { formAdicionar, formAparelho, formEditar, formJuntar, formParentesco, formRemover, formSair, linhaBusca } from './formularios.js';
 import { telaConectar } from './telas/conectar.js';
 import { telaFamilia } from './telas/familia.js';
 import { desmontarOrganograma, montarOrganograma, telaOrganograma } from './telas/organograma.js';
@@ -167,6 +167,7 @@ document.addEventListener('click', e => {
   else if ('editar' in d) formEditar(arv, foco, salvar);
   else if ('remover' in d) formRemover(arv, foco, salvar);
   else if (d.juntar) formJuntar(arv, ...d.juntar.split('|'), salvar);
+  else if ('parentesco' in d) formParentesco(arv, foco);
   else if ('eu' in d) { eu = foco; guardar('eu', eu); desenhar(); recado('Pronto: agora a árvore mostra o parentesco com você.'); }
   else if ('aparelho' in d) formAparelho(arv, quando(), async v => { guardar('quem', v.quem.trim()); recado('Salvo.'); });
   else if ('sair' in d) formSair(arv, sair);
