@@ -42,11 +42,11 @@ Leia também `docs/dados.md` antes de mexer em qualquer coisa que leia ou grave 
 
 - Na tela e no ícone do celular: **Família em Dia**, com acento. Em pasta, repositório, endereço e chaves de armazenamento: `familia-em-dia`.
 - É irmão do Casa em Dia e do Séries em Dia. Os três podem ficar no mesmo endereço do GitHub, então use o prefixo `familia-em-dia:` em tudo que guardar no aparelho.
-- Ícones em `app/icones/`: pinheiro em camadas, fundo `#9DB3C9`, traço `#292B27`, pontas arredondadas e o visto que identifica a linha. O `maskable` é o do Android; o `apple-touch-icon`, do iPhone.
+- Ícones em `app/icones/`: pinheiro em camadas, fundo `#F5B83D`, traço `#292B27`, pontas arredondadas e o visto que identifica a linha. O `maskable` é o do Android; o `apple-touch-icon`, do iPhone.
 - Os nomes dos livros não entram no código: vêm da propriedade `LIVROS`.
 
 ## Visual
 
-Já aprovado; mantenha. Verde-escuro `#12402f`, amarelo `#f5b83d`, fundo `#f4f8f0`, títulos em Young Serif, textos em Figtree. É projeto pessoal: não use identidade visual de empresa. No organograma, só o leque: ele pediu para retirar as outras visões.
+Segue o guia comum aos três apps "em Dia", `docs/identidade-visual.md`. O que é próprio da Família: principal `#12402f`, destaque `#f5b83d`, cartões em forma de folha e Young Serif só no nome da pessoa em foco. É projeto pessoal: não use identidade visual de empresa. A página antiga em `apps-script/` mantém o visual anterior. No organograma, só o leque: ele pediu para retirar as outras visões.
 
 Saiu do projeto a pedido dele: montar a árvore de novo a partir do OCR dos livros. Isso recriaria cadastros repetidos. Não traga de volta.

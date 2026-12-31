@@ -3,7 +3,7 @@
 const PREFIXO = 'familia-em-dia:', CAIXA = PREFIXO + 'app-1', ESPERA_MS = 4000;
 const ARQUIVOS = [
   './', 'estilo.css', 'manifest.webmanifest',
-  'js/principal.js', 'js/util.js', 'js/dados.js', 'js/aparelho.js', 'js/calculos.js', 'js/formularios.js',
+  'js/principal.js', 'js/util.js', 'js/dados.js', 'js/aparelho.js', 'js/calculos.js', 'js/formularios.js', 'js/versao.js',
   'js/telas/conectar.js', 'js/telas/familia.js', 'js/telas/organograma.js', 'js/telas/antepassados.js', 'js/telas/descendentes.js', 'js/telas/revisar.js',
   'fontes/figtree.woff2', 'fontes/young-serif.woff2',
   'icones/icone.svg', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png'

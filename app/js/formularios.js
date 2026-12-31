@@ -1,6 +1,7 @@
 // Janelas de incluir, editar e remover. "salvar(acao, dados)" grava e atualiza a árvore.
 import { $, esc, lembrar, semSigla } from './util.js';
 import { outro, procurar, resumo } from './calculos.js';
+import { VERSAO } from './versao.js';
 
 const CAMPOS = ['nome', 'nasc', 'falec', 'local', 'notas'];
 const DATA = 'placeholder="dd/mm/aaaa ou só o ano" autocomplete="off"';
@@ -13,11 +14,11 @@ const pegar = (v, s = '') => Object.fromEntries(CAMPOS.map(c => [c, v[c + s]]));
 
 export const linhaBusca = (arv, i) => `<button type="button" data-id="${esc(i)}">${esc(arv.P[i].nome)}<br><small>${esc(resumo(arv, i))}</small></button>`;
 
-function abrir(arv, titulo, corpo, enviar, botao = 'Salvar') {
+function abrir(arv, titulo, corpo, enviar, botao = 'Salvar', classe = 'forte') {
   const j = $('#janela');
   j.innerHTML = `<form><h2 id="janela-titulo">${esc(titulo)}</h2>${corpo}<p class="erro" role="alert" hidden></p>
-    <div class="acoes"><button class="bt forte">${botao}</button><button type="button" class="bt" data-fechar>Cancelar</button></div></form>`;
-  const f = j.querySelector('form'), forte = f.querySelector('.forte'), erro = f.querySelector('.erro');
+    <div class="acoes"><button class="bt ${classe}">${botao}</button><button type="button" class="bt" data-fechar>Cancelar</button></div></form>`;
+  const f = j.querySelector('form'), forte = f.querySelector('.acoes button'), erro = f.querySelector('.erro');
   // Quem já está na árvore entra como está: os outros campos não se aplicam
   const travar = (s, sim) => CAMPOS.slice(1).forEach(c => { const e = f.elements[c + s]; if (e) e.disabled = sim; });
 
@@ -92,7 +93,7 @@ export function formEditar(arv, id, salvar) {
 
 export function formRemover(arv, id, salvar) {
   abrir(arv, 'Remover ' + arv.P[id].nome, '<p>O cadastro sai da árvore. Isso não pode ser desfeito pelo aplicativo.</p>',
-    () => salvar('removerPessoa', { id }), 'Remover');
+    () => salvar('removerPessoa', { id }), 'Remover', 'perigo');
 }
 
 /** O servidor mantém o primeiro cadastro e completa com o segundo só o que estiver vazio. */
@@ -104,11 +105,13 @@ export function formJuntar(arv, fica, sai, salvar) {
 }
 
 export function formAparelho(arv, atualizada, enviar) {
-  abrir(arv, 'Este aparelho', `<p>${arv.edita ? 'Seu código consulta e altera a árvore.' : 'Seu código só consulta a árvore.'}<br><small>Árvore guardada em ${esc(atualizada)}, com ${arv.ordem.length} pessoas.</small></p>
+  abrir(arv, 'Ajustes', `<dl><div><dt>Seu código</dt><dd>${arv.edita ? 'Consulta e altera' : 'Só consulta'}</dd></div>
+    <div><dt>Árvore guardada</dt><dd>${esc(atualizada)}</dd></div><div><dt>Pessoas</dt><dd>${arv.ordem.length}</dd></div></dl>
     ${entrada('Seu nome (opcional)', 'quem', lembrar('quem'), 'maxlength="60" autocomplete="off"')}<p><small>Aparece no histórico quando você altera a árvore.</small></p>
-    <button type="button" class="bt perigo" data-sair>Sair e apagar deste aparelho</button>`, enviar);
+    <dl><div><dt>Versão</dt><dd>${esc(VERSAO)}</dd></div></dl>
+    <button type="button" class="bt perigo sair" data-sair>Sair deste aparelho</button>`, enviar);
 }
 
 export function formSair(arv, sair) {
-  abrir(arv, 'Sair e apagar?', '<p>A árvore, o endereço e o código saem deste aparelho. A planilha não muda. Para entrar de novo, você vai precisar do endereço e do código.</p>', sair, 'Sair e apagar');
+  abrir(arv, 'Sair deste aparelho?', '<p>A árvore, o endereço e o código de acesso são apagados deste aparelho. A planilha não muda. Para entrar de novo, você vai precisar do endereço e do código.</p>', sair, 'Sair', 'perigo');
 }

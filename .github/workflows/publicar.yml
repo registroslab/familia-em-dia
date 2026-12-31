@@ -26,6 +26,10 @@ jobs:
         with:
           node-version: 24
       - run: npm run teste
+      - name: Gravar o número da versão
+        run: |
+          sed -i "s/'local'/'${GITHUB_SHA::10}'/" app/js/versao.js
+          grep -q "${GITHUB_SHA::10}" app/js/versao.js
       - uses: actions/upload-pages-artifact@v5
         with:
           path: app

@@ -17,14 +17,16 @@
 </head>
 <body>
 <header>
+  <img src="icones/icone.svg" alt="">
   <h1>Família em Dia</h1>
-  <div class="busca">
-    <input id="busca" type="search" placeholder="Buscar pessoa pelo nome" aria-label="Buscar pessoa pelo nome" autocomplete="off">
-    <div id="achados" hidden></div>
-  </div>
-  <button id="aparelho" data-aparelho aria-label="Este aparelho"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></button>
+  <button id="aparelho" data-aparelho aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.3"/><path d="M12 2.8v2.8M12 18.4v2.8M2.8 12h2.8M18.4 12h2.8M5.5 5.5l2 2M16.5 16.5l2 2M5.5 18.5l2-2M16.5 7.5l2-2"/></svg></button>
 </header>
 <div id="situacao" role="status" hidden><span></span><button class="bt" data-recarregar>Tentar de novo</button></div>
+<div class="faixa">
+<div class="busca">
+  <input id="busca" type="search" placeholder="Buscar pessoa pelo nome" aria-label="Buscar pessoa pelo nome" autocomplete="off">
+  <div id="achados" hidden></div>
+</div>
 <nav aria-label="Telas">
   <button data-aba="familia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.5 2.3-5.5 5.5-5.500s5.5 2 5.5 5.500M16 14.600c3.3-.4 5.5 1.5 5.5 4.9"/></svg>Família</button>
   <button data-aba="organograma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18.500a9.5 9.5 0 0 1 19 0zM8 18.500a4 4 0 0 1 8 0M12 14.500V9M8.8 15.700L5.3 11.800M15.2 15.700l3.5-3.9"/></svg>Organograma</button>
@@ -32,6 +34,7 @@
   <button data-aba="abaixo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v7M12 10.500H6V15M12 10.500h6V15"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg>Descendentes</button>
   <button data-aba="revisar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.300l2.8 2.800L16 9.5"/></svg>Revisar</button>
 </nav>
+</div>
 <main id="tela"><p class="aviso">Carregando a árvore…</p></main>
 <dialog id="janela" aria-labelledby="janela-titulo"></dialog>
 <div id="recado" role="status"></div>
