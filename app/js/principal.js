@@ -1,5 +1,6 @@
 // Ponto de partida: carrega a árvore, troca de tela e atende os toques.
 import { $, esc, esquecerTudo, guardar, lembrar, recado, semSigla } from './util.js';
+import { cuidarDaVersao } from './atualizacao.js';
 import { criarApi, montarArvore } from './dados.js';
 import { apagarArvore, guardarArvore, lerGuardada } from './aparelho.js';
 import { procurar } from './calculos.js';
@@ -179,5 +180,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ar
 // Saiu em outra janela: esta também não pode continuar mostrando a árvore
 addEventListener('storage', e => { if (arv && !lembrar('codigo')) location.reload(); });
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+cuidarDaVersao();
 iniciar();

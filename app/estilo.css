@@ -111,6 +111,9 @@ legend{font-weight:600;padding:0 6px}
 .texto{background:none;border:0;padding:0;min-height:44px;font:600 16px Figtree,system-ui,sans-serif;color:var(--principal);text-decoration:underline;cursor:pointer}
 #situacao{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#fdf1d3;border-bottom:1px solid var(--destaque);padding:8px 16px;font-size:14px}
 #situacao .bt{min-height:44px;padding:6px 14px}
+#versao-nova{position:sticky;top:var(--topo);z-index:29;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#fdf1d3;border-bottom:1px solid var(--destaque);padding:8px 16px;font-size:15px}
+#versao-nova[hidden]{display:none}
+#versao-nova .bt{min-height:44px;padding:6px 14px}
 
 /* ===== Descendentes e Revisar ===== */
 details{border-left:2px solid var(--linha);padding-left:14px;margin:4px 0 4px 6px}

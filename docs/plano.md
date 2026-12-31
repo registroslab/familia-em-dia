@@ -85,6 +85,7 @@ O app no GitHub só consegue chamar a API se o acesso for "Qualquer pessoa". A p
 ## Feito depois da fase 4
 
 - Parentesco entre duas pessoas quaisquer: botão "Parentesco com…" na tela Família
+- Aviso de versão nova, com o botão Atualizar (`app/js/atualizacao.js`), igual ao do Séries
 - Cópia semanal da planilha: executar `ativarCopiaSemanal()` uma vez no editor
 
 ## Ideias para depois

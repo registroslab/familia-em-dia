@@ -167,6 +167,10 @@ test('o código só vai para o Apps Script', () => {
   for (const x of ['', 'abc', 'http://script.google.com/macros/s/abc/exec', 'https://script.google.com.exemplo.com/macros/s/abc/exec', 'https://script.google.com@exemplo.com/macros/s/abc/exec', 'https://exemplo.github.io/api', 'http://localhost/api', 'https://script.google.com/macros/s/abc/dev']) assert.ok(!enderecoValido(x, site), x);
 });
 
+test('a publicação encontra onde gravar a versão nos dois arquivos', () => {
+  for (const f of ['app/js/versao.js', 'app/sw.js']) assert.equal(fs.readFileSync(path.join(RAIZ, f), 'utf8').split("VERSAO = 'local'").length, 2, f);
+});
+
 test('todo arquivo do aplicativo está na lista do service worker', () => {
   const pasta = path.join(RAIZ, 'app'), sw = fs.readFileSync(path.join(pasta, 'sw.js'), 'utf8');
   const lista = [...sw.match(/ARQUIVOS = \[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort();
