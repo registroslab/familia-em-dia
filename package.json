@@ -1,0 +1,12 @@
+{
+  "name": "familia-em-dia",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "teste": "node --test testes/servidor.test.mjs testes/api.test.mjs testes/app.test.mjs",
+    "previa": "node ferramentas/previa.mjs",
+    "previa:app": "node ferramentas/previa-app.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

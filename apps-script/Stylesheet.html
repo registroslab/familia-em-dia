@@ -1,0 +1,53 @@
+<style>
+:root{--fundo:#f4f8f0;--escuro:#12402f;--texto:#12301f;--suave:#4d6656;--cartao:#fff;--linha:#cfdfc9;--folha:#e3efdc;--sol:#f5b83d;--erro:#9b2c2c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.45 Figtree,system-ui,sans-serif}
+header{background:var(--escuro);color:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;border-bottom:4px solid var(--sol)}
+h1{font:400 28px/1.1 'Young Serif',Georgia,serif;margin:0}
+h2{font:400 26px/1.15 'Young Serif',Georgia,serif;margin:0}
+h3{font-size:16px;margin:26px 0 10px;color:var(--suave);font-weight:600}
+.busca{position:relative;flex:1 1 280px;max-width:640px}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;background:#fff;color:var(--texto);min-height:44px}
+#achados{position:absolute;z-index:20;top:100%;left:0;right:0;margin-top:4px;background:#fff;color:var(--texto);border-radius:10px;box-shadow:0 8px 28px #0004;max-height:60vh;overflow:auto}
+#achados button,.lista button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:10px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+#achados button:hover,.lista button:hover{background:var(--folha)}
+small{color:var(--suave);font-size:14px}
+nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--linha);padding:0 12px}
+nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px;font:600 16px Figtree,sans-serif;color:var(--suave);cursor:pointer;white-space:nowrap}
+nav button.ativa{color:var(--escuro);border-color:var(--sol)}
+main{width:100%;padding:20px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.p{background:var(--cartao);border:1px solid var(--linha);border-radius:22px 6px 22px 6px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:64px;width:100%}
+.p:hover{border-color:var(--escuro)}
+.p b{display:block;line-height:1.25;font-weight:600}
+.p.eu{background:var(--sol)}.p.eu small{color:var(--texto)}
+.p.vaga{border-style:dashed;color:var(--suave);background:none}
+.foco{background:var(--escuro);color:#fff;border-radius:30px 8px 30px 8px;padding:20px 22px}
+.foco small{color:#d5e8d0;font-size:15px}
+.foco p{margin:8px 0 0}
+.laco{color:var(--sol);font-weight:600}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bt{font:600 15px Figtree,sans-serif;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid var(--linha);background:#fff;color:var(--escuro);cursor:pointer}
+.bt.forte{background:var(--sol);border-color:var(--sol);color:var(--texto)}
+.bt.perigo{color:var(--erro)}
+.bt:disabled{opacity:.55;cursor:default}
+.familia{border-top:1px solid var(--linha);margin-top:22px}
+.casal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),320px));gap:12px;margin-bottom:12px}
+details{border-left:2px solid var(--linha);padding-left:14px;margin:4px 0 4px 6px}
+summary{cursor:pointer;padding:6px 0;min-height:36px}
+.link{background:none;border:0;padding:0;font:inherit;color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--linha);text-underline-offset:3px;cursor:pointer;text-align:left}
+.folha{margin:4px 0 4px 22px;padding:6px 0}
+.item{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.colunas{display:grid;gap:10px}
+.aviso{color:var(--suave);max-width:70ch}
+dialog{border:0;border-radius:16px;padding:22px;width:min(520px,calc(100vw - 24px));max-height:92vh;overflow:auto;color:var(--texto)}
+dialog::backdrop{background:#0a2a1ecc}
+dialog label{display:block;margin-top:12px;font-weight:600;font-size:15px}
+dialog label input,dialog label select{margin-top:4px;font-weight:400}
+fieldset{border:1px solid var(--linha);border-radius:10px;margin:14px 0 0;padding:4px 14px 14px}
+.lista{border:1px solid var(--linha);border-radius:8px;margin-top:4px;max-height:200px;overflow:auto}
+.erro{color:var(--erro);font-weight:600;margin:12px 0 0}
+#recado{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--texto);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:92vw}
+#recado.on{opacity:1}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+</style>

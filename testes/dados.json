@@ -1,0 +1,30 @@
+[
+  {
+    "aba": "Pessoas",
+    "linhas": [
+      ["id", "nome", "titulo", "nasc", "falec", "local", "notas", "pais", "origem", "editado", "conferir", "paginas", "chaves"],
+      ["P00001", "Ana Exemplo Modelo", "", "2000", "", "", "", "U00001", "Família", "", "", "", ""],
+      ["P00002", "Bento Exemplo da Silva", "", "1970", "", "", "", "U00002", "Família", "", "", "", ""],
+      ["P00003", "Clara Modelo Teste", "", "1972", "", "", "", "U00003", "Família", "", "", "", ""],
+      ["P00004", "Davi Exemplo", "", "1940", "2010", "", "", "U00004", "Livro", "", "", "10", ""],
+      ["P00005", "Elisa da Silva Fictícia", "", "1942", "2015", "", "", "", "Livro", "", "", "10", ""],
+      ["P00006", "Fábio Modelo", "", "1945", "2001", "", "", "U00004", "Livro", "", "nascimento: 1945 ou 1946", "10", ""],
+      ["P00007", "Glória Teste", "", "1947", "", "", "", "", "Livro", "", "", "10", ""],
+      ["P00008", "Heitor Exemplo Antigo", "", "1910", "1980", "", "", "", "Livro", "", "", "10", ""],
+      ["P00009", "Inês Fictícia Antiga", "", "1915", "1990", "", "", "", "Livro", "", "", "10", ""],
+      ["P00010", "Joana Exemplo Modelo", "", "2003", "", "", "", "U00001", "Família", "", "", "", ""],
+      ["P00011", "Sem Parentes Exemplo", "", "1900", "", "", "", "", "Família", "", "", "", ""],
+      ["P00012", "Heitor Exemplo Antigo", "", "1910", "", "", "", "", "Livro", "", "", "55", ""]
+    ]
+  },
+  {
+    "aba": "Unioes",
+    "linhas": [
+      ["id", "a", "b", "ordem", "data", "lugar", "origem", "editado", "paginas"],
+      ["U00001", "P00002", "P00003", "", "10/05/1998", "", "Livro", "", "10"],
+      ["U00002", "P00004", "P00005", "", "1965", "", "Livro", "", "10"],
+      ["U00003", "P00006", "P00007", "", "1968", "", "Livro", "", "10"],
+      ["U00004", "P00008", "P00009", "", "02/02/1935", "", "Livro", "", "10"]
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+# Dados e contexto da família: nunca vão para o GitHub
+/privado/
+/CLAUDE.local.md
+*.xlsx
+*.csv
+/fotos/
+
+# Acesso à conta Google
+.clasprc.json
+.clasp.json
+creds.json
+.env*
+
+node_modules/
+.claude/settings.local.json

@@ -1,0 +1,257 @@
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let P = {}, U = {}, filhosDe = {}, unioesDe = {}, ordem = [], foco = '', aba = 'familia', eu = '', edita = false, codigo = '', livros = [];
+const guarda = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { } return ''; };
+
+function servidor(fn, ...args) {
+  return new Promise((ok, falha) => google.script.run.withSuccessHandler(ok).withFailureHandler(falha)[fn](...args));
+}
+function recado(t) {
+  $('#recado').textContent = t; $('#recado').classList.add('on');
+  clearTimeout(recado.t); recado.t = setTimeout(() => $('#recado').classList.remove('on'), 3500);
+}
+function semAcento(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+function carregar(json) {
+  const d = JSON.parse(json);
+  P = {}; U = {}; filhosDe = {}; unioesDe = {}; ordem = [];
+  d.p.forEach(x => {
+    P[x[0]] = { id: x[0], nome: x[1], titulo: x[2], nasc: x[3], falec: x[4], local: x[5], notas: x[6], pais: x[7], origem: x[8], conferir: x[9], paginas: x[10], busca: semAcento(x[1]) };
+    ordem.push(x[0]);
+    if (x[7]) (filhosDe[x[7]] = filhosDe[x[7]] || []).push(x[0]);
+  });
+  d.u.forEach(x => {
+    U[x[0]] = { id: x[0], a: x[1], b: x[2], ordem: x[3], data: x[4], lugar: x[5] };
+    [x[1], x[2]].forEach(i => { if (i) (unioesDe[i] = unioesDe[i] || []).push(x[0]); });
+  });
+  Object.values(unioesDe).forEach(l => l.sort((a, b) => (U[a].ordem || '9').localeCompare(U[b].ordem || '9')));
+  edita = d.edita;
+  livros = d.livros || [];
+  eu = guarda('arvore_eu') || d.eu;
+  if (!P[eu]) eu = '';
+  if (!P[foco]) foco = eu || ordem[0] || '';
+}
+
+function iniciar() {
+  codigo = guarda('arvore_codigo');
+  servidor('obterDados', codigo).then(j => { carregar(j); desenhar(); }).catch(pedirCodigo);
+}
+function pedirCodigo(e) {
+  const m = e.message || String(e);
+  if (m.indexOf('CODIGO:') < 0) { $('#tela').innerHTML = `<p class="erro">${esc(m)}</p>`; return; }
+  $('#tela').innerHTML = `<form id="fcod" style="max-width:380px"><h2>Árvore da família</h2><p class="aviso">Digite o código que você recebeu da família.</p>
+    <input id="cod" aria-label="Código da família" autocomplete="off"><div class="acoes"><button class="bt forte">Entrar</button></div>${codigo ? '<p class="erro">Código não reconhecido.</p>' : ''}</form>`;
+  $('#fcod').onsubmit = ev => { ev.preventDefault(); guarda('arvore_codigo', $('#cod').value.trim()); codigo = $('#cod').value.trim(); $('#fcod button').disabled = true; servidor('obterDados', codigo).then(j => { carregar(j); desenhar(); }).catch(pedirCodigo); };
+}
+
+const paisIds = id => { const u = P[id] && U[P[id].pais]; return u ? [u.a, u.b].filter(i => P[i]) : []; };
+function subir(id) {
+  const d = { [id]: 0 }; let fila = [id];
+  while (fila.length) { const x = fila.shift(); paisIds(x).forEach(i => { if (d[i] === undefined) { d[i] = d[x] + 1; fila.push(i); } }); }
+  return d;
+}
+const ACIMA = ['', 'pai ou mãe', 'avô ou avó', 'bisavô ou bisavó', 'trisavô ou trisavó', 'tetravô ou tetravó'];
+const ABAIXO = ['', 'filho ou filha', 'neto ou neta', 'bisneto ou bisneta', 'trineto ou trineta', 'tetraneto ou tetraneta'];
+function parentesco(de, para) {
+  if (!de || de === para) return '';
+  const A = subir(de), B = subir(para);
+  let m = null;
+  Object.keys(A).forEach(i => { if (B[i] !== undefined && (!m || A[i] + B[i] < m.s)) m = { s: A[i] + B[i], a: A[i], b: B[i], i: i }; });
+  const nome = P[para].nome.split(' ')[0];
+  if (m) {
+    const { a, b } = m;
+    const por = ` (antepassado em comum: ${P[m.i].nome})`;
+    if (!b) return `${nome} é seu antepassado: ${ACIMA[a] || a + ' gerações acima'}`;
+    if (!a) return `${nome} descende de você: ${ABAIXO[b] || b + ' gerações abaixo'}`;
+    if (a === 1 && b === 1) return `${nome} é seu irmão ou sua irmã`;
+    if (a === 1) return `${nome} é seu sobrinho ou sobrinha${b > 2 ? ', ' + (b - 1) + ' gerações abaixo' : ''}`;
+    if (b === 1) return `${nome} é irmão ou irmã de seu ${ACIMA[a - 1] || 'antepassado'}`;
+    const grau = Math.min(a, b) - 1, dif = Math.abs(a - b);
+    return `Primo ou prima de ${grau}º grau${dif ? `, com ${dif} ${dif > 1 ? 'gerações' : 'geração'} de diferença` : ''}${por}`;
+  }
+  if ((unioesDe[de] || []).some(u => U[u].a === para || U[u].b === para)) return `${nome} é seu cônjuge`;
+  return 'Sem parentesco encontrado com você nos dados atuais';
+}
+
+const vida = p => [p.nasc && 'n. ' + p.nasc, p.falec && 'f. ' + p.falec].filter(Boolean).join(' · ');
+const cartao = (id, extra) => { const p = P[id]; return `<button class="p${id === eu ? ' eu' : ''}" data-ir="${esc(id)}"><b>${esc((p.titulo ? p.titulo + ' ' : '') + p.nome)}</b><small>${esc([extra, vida(p)].filter(Boolean).join(' · '))}</small></button>`; };
+const outro = (u, id) => u.a === id ? u.b : u.a;
+
+function desenhar() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('ativa', b.dataset.aba === aba));
+  if (!foco) { $('#tela').innerHTML = '<p class="aviso">A árvore ainda está vazia. Na planilha, use o menu Árvore.</p>'; return; }
+  $('#tela').innerHTML = { familia: telaFamilia, acima: telaAcima, abaixo: telaAbaixo, revisar: telaRevisar, organograma: telaOrganograma }[aba]();
+}
+function ir(id) { foco = id; if (aba === 'revisar') aba = 'familia'; desenhar(); scrollTo(0, 0); }
+
+function fonte(t) {
+  const l = String(t || '').split(', ').filter(Boolean), n = l.filter(x => x[0] === 'N').map(x => x.slice(1)), p = l.filter(x => x[0] !== 'N');
+  return [p.length && (livros[0] || 'Livro 1') + ', p. ' + p.join(', '), n.length && (livros[1] || 'Livro 2') + ', p. ' + n.join(', ')].filter(Boolean).join(' · ');
+}
+function telaFamilia() {
+  const p = P[foco], uPais = U[p.pais];
+  const laco = eu ? parentesco(eu, foco) : '';
+  let h = '';
+  if (uPais) h += `<div class="casal">${[uPais.a, uPais.b].filter(i => P[i]).map(i => cartao(i, 'pai ou mãe')).join('')}</div>`;
+  else if (edita) h += '<div class="casal"><button class="p vaga" data-add="pais">Adicionar os pais</button></div>';
+  h += `<section class="foco"><h2>${esc((p.titulo ? p.titulo + ' ' : '') + p.nome)}</h2>
+    <small>${esc([vida(p), p.local].filter(Boolean).join(' · '))}</small>
+    ${foco === eu ? '<p class="laco">Você</p>' : laco ? `<p class="laco">${esc(laco)}</p>` : ''}
+    ${p.notas ? `<p>${esc(p.notas)}</p>` : ''}
+    <p><small>${p.paginas ? 'Fonte: ' + esc(fonte(p.paginas)) : 'Incluído pela família'}</small></p>
+    ${p.conferir ? `<p><small>A conferir: ${esc(p.conferir)}</small></p>` : ''}
+    <div class="acoes">${edita ? '<button class="bt forte" data-add="filho">Adicionar filho</button><button class="bt" data-add="conjuge">Adicionar cônjuge</button>' + (uPais ? '<button class="bt" data-add="irmao">Adicionar irmão</button>' : '') + '<button class="bt" data-editar>Editar</button>' : ''}
+    ${foco !== eu ? '<button class="bt" data-eu>Este sou eu</button>' : ''}
+    ${edita && p.origem !== 'Livro' ? '<button class="bt perigo" data-remover>Remover</button>' : ''}</div></section>`;
+  (unioesDe[foco] || []).forEach(k => {
+    const u = U[k], c = outro(u, foco), fs = filhosDe[k] || [];
+    h += `<section class="familia"><h3>${c ? 'Casamento' : 'Filhos'}${esc([u.ordem && ` (${u.ordem}º)`, u.data && ` em ${u.data}`, u.lugar && `, ${u.lugar}`].filter(Boolean).join(''))}</h3>
+      ${c && P[c] ? `<div class="casal">${cartao(c, 'cônjuge')}</div>` : ''}
+      ${fs.length ? `<div class="grade">${fs.map(i => cartao(i, 'filho ou filha')).join('')}</div>` : ''}</section>`;
+  });
+  const irmaos = uPais ? (filhosDe[uPais.id] || []).filter(i => i !== foco) : [];
+  if (irmaos.length) h += `<section class="familia"><h3>Irmãos</h3><div class="grade">${irmaos.map(i => cartao(i)).join('')}</div></section>`;
+  return h;
+}
+
+function telaAcima() {
+  const nomes = ['', 'Pais', 'Avós', 'Bisavós', 'Trisavós', 'Tetravós'];
+  let nivel = { [foco]: 1 }, h = `<h2>Antepassados de ${esc(P[foco].nome)}</h2>`, n = 0;
+  while (n < 15) {
+    const prox = {};
+    Object.keys(nivel).forEach(i => paisIds(i).forEach(k => { prox[k] = (prox[k] || 0) + nivel[i]; }));
+    const l = Object.keys(prox);
+    if (!l.length) break;
+    n++;
+    h += `<h3>${nomes[n] || n + ' gerações acima'}</h3><div class="grade">${l.map(i => cartao(i, prox[i] > 1 ? `por ${prox[i]} caminhos` : '')).join('')}</div>`;
+    nivel = prox;
+  }
+  return h + (n ? '' : '<p class="aviso">Os pais desta pessoa ainda não estão na árvore.</p>');
+}
+
+function telaAbaixo() {
+  const conta = {}; let fila = [foco];
+  while (fila.length) { const x = fila.pop(); (unioesDe[x] || []).forEach(u => (filhosDe[u] || []).forEach(f => { if (!conta[f]) { conta[f] = 1; fila.push(f); } })); }
+  const n = Object.keys(conta).length;
+  return `<h2>Descendentes de ${esc(P[foco].nome)}</h2><p class="aviso">${n ? n + (n > 1 ? ' descendentes. Toque na seta para abrir cada ramo.' : ' descendente.') : 'Nenhum descendente na árvore ainda.'}</p>${n ? ramo(foco, true) : ''}`;
+}
+function ramo(id, aberto) {
+  const us = unioesDe[id] || [], p = P[id];
+  const conj = us.map(u => P[outro(U[u], id)]).filter(Boolean).map(c => c.nome).join(', ');
+  const linha = `<button class="link" data-ir="${esc(id)}">${esc(p.nome)}</button> <small>${esc([p.nasc, conj && 'com ' + conj].filter(Boolean).join(' · '))}</small>`;
+  const fs = [].concat(...us.map(u => filhosDe[u] || []));
+  if (!fs.length) return `<div class="folha">${linha}</div>`;
+  return `<details data-ramo="${esc(id)}"${aberto ? ' open data-ok' : ''}><summary>${linha} <small>(${fs.length})</small></summary>${aberto ? fs.map(f => ramo(f)).join('') : ''}</details>`;
+}
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d.dataset || !d.dataset.ramo || d.dataset.ok !== undefined || !d.open) return;
+  d.dataset.ok = '';
+  const fs = [].concat(...(unioesDe[d.dataset.ramo] || []).map(u => filhosDe[u] || []));
+  d.insertAdjacentHTML('beforeend', fs.map(f => ramo(f)).join(''));
+}, true);
+
+function repetidos() {
+  const g = {};
+  ordem.forEach(i => { const n = P[i].busca.replace(/\b(de|da|do|dos|das|e)\b/g, '').replace(/th/g, 't').replace(/ph/g, 'f').replace(/y/g, 'i').replace(/([a-z])\1/g, '$1').replace(/z/g, 's').replace(/\s+/g, ' ').trim(); if (n.split(' ').length >= 4) (g[n] = g[n] || []).push(i); });
+  const r = [];
+  Object.values(g).forEach(l => {
+    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+      const a = P[l[i]], b = P[l[j]];
+      if (a.pais && b.pais) continue;
+      if (a.nasc && b.nasc && a.nasc.slice(-4) !== b.nasc.slice(-4)) continue;
+      r.push([l[i], l[j]]);
+    }
+  });
+  return r;
+}
+const resumo = id => { const p = P[id]; const pa = paisIds(id).map(i => P[i].nome).join(' e '); const c = (unioesDe[id] || []).map(u => P[outro(U[u], id)]).filter(Boolean).map(x => x.nome).join(', '); return [vida(p), pa && 'filho(a) de ' + pa, c && 'cônjuge: ' + c, fonte(p.paginas)].filter(Boolean).join(' · '); };
+function telaRevisar() {
+  const r = repetidos(), c = ordem.filter(i => P[i].conferir);
+  return `<h2>Revisar</h2>
+    <h3>Podem ser a mesma pessoa (${r.length})</h3><p class="aviso">Nome igual não basta: confira pais, cônjuge e páginas antes de juntar.</p>
+    <div class="colunas">${r.map(x => `<div class="item"><div style="flex:1 1 300px">${x.map(i => `<div><button class="link" data-ir="${esc(i)}">${esc(P[i].nome)}</button><br><small>${esc(resumo(i))}</small></div>`).join('<br>')}</div>${edita ? `<button class="bt" data-juntar="${esc(x.join('|'))}">É a mesma pessoa</button>` : ''}</div>`).join('') || '<p class="aviso">Nada por aqui.</p>'}</div>
+    <h3>Leitura a conferir no livro (${c.length})</h3>
+    <div class="colunas">${c.map(i => `<div class="item"><div style="flex:1 1 300px"><button class="link" data-ir="${esc(i)}">${esc(P[i].nome)}</button><br><small>${esc(P[i].conferir)} · ${esc(fonte(P[i].paginas))}</small></div></div>`).join('')}</div>`;
+}
+
+function procurar(q, max) {
+  const t = semAcento(q).split(/\s+/).filter(Boolean);
+  return t.length && q.trim().length > 1 ? ordem.filter(i => t.every(x => P[i].busca.indexOf(x) >= 0)).slice(0, max) : [];
+}
+const linhaBusca = i => `<button type="button" data-id="${esc(i)}">${esc(P[i].nome)}<br><small>${esc(resumo(i))}</small></button>`;
+$('#busca').oninput = e => {
+  const l = procurar(e.target.value, 40);
+  $('#achados').hidden = e.target.value.trim().length < 2;
+  $('#achados').innerHTML = l.map(linhaBusca).join('') || '<p style="padding:0 14px">Ninguém com esse nome.</p>';
+};
+$('#achados').onclick = e => { const b = e.target.closest('[data-id]'); if (b) { $('#achados').hidden = true; $('#busca').value = ''; if (aba === 'revisar') aba = 'familia'; ir(b.dataset.id); } };
+document.addEventListener('click', e => { if (!e.target.closest('.busca')) $('#achados').hidden = true; });
+
+const campos = (s, p) => `<label>Nome completo<input name="nome${s}" value="${esc(p.nome)}" autocomplete="off"></label>
+  <label>Nascimento<input name="nasc${s}" value="${esc(p.nasc)}" placeholder="dd/mm/aaaa ou só o ano" autocomplete="off"></label>
+  <label>Falecimento<input name="falec${s}" value="${esc(p.falec)}" placeholder="dd/mm/aaaa ou só o ano" autocomplete="off"></label>
+  <label>Local de nascimento<input name="local${s}" value="${esc(p.local)}" autocomplete="off"></label>
+  <label>Observações<input name="notas${s}" value="${esc(p.notas)}" autocomplete="off"></label>`;
+const escolher = s => `<input type="hidden" name="existente${s}"><div class="lista" data-sug="${s}" hidden></div>`;
+
+function abrir(titulo, corpo, enviar) {
+  const j = $('#janela');
+  j.innerHTML = `<form><h2>${esc(titulo)}</h2>${corpo}<p class="erro" hidden></p><div class="acoes"><button class="bt forte">Salvar</button><button type="button" class="bt" data-fechar>Cancelar</button></div></form>`;
+  const f = j.querySelector('form');
+  j.querySelector('[data-fechar]').onclick = () => j.close();
+  f.oninput = e => {
+    const m = e.target.name && e.target.name.match(/^nome(\d?)$/), sug = m && f.querySelector(`[data-sug="${m[1]}"]`);
+    if (!sug) return;
+    f.elements['existente' + m[1]].value = '';
+    const l = procurar(e.target.value, 6);
+    sug.hidden = !l.length;
+    sug.innerHTML = l.length ? '<p style="margin:8px 14px"><small>Já está na árvore? Toque para usar:</small></p>' + l.map(linhaBusca).join('') : '';
+  };
+  f.onclick = e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    const s = b.closest('[data-sug]').dataset.sug;
+    f.elements['existente' + s].value = b.dataset.id; f.elements['nome' + s].value = P[b.dataset.id].nome;
+    b.closest('[data-sug]').innerHTML = `<p style="margin:8px 14px">Vai usar o cadastro existente. <small>${esc(resumo(b.dataset.id))}</small></p>`;
+  };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(f)), bt = f.querySelector('.forte'), er = f.querySelector('.erro');
+    bt.disabled = true; bt.textContent = 'Salvando…'; er.hidden = true;
+    enviar(v).then(json => { carregar(json); j.close(); desenhar(); recado('Salvo.'); })
+      .catch(x => { er.textContent = x.message || x; er.hidden = false; bt.disabled = false; bt.textContent = 'Salvar'; });
+  };
+  j.showModal();
+}
+const pega = (v, s) => ({ nome: v['nome' + s], nasc: v['nasc' + s], falec: v['falec' + s], local: v['local' + s], notas: v['notas' + s] });
+
+function formAdicionar(tipo) {
+  const id = foco, vazio = {};
+  const curto = (s, r) => `<fieldset><legend>${r}</legend><label>Nome completo<input name="nome${s}" autocomplete="off"></label>${escolher(s)}<label>Nascimento<input name="nasc${s}" placeholder="dd/mm/aaaa ou só o ano" autocomplete="off"></label></fieldset>`;
+  if (tipo === 'pais') return abrir('Pais de ' + P[id].nome, curto('', 'Pai') + curto('2', 'Mãe'), v => servidor('adicionarParente', codigo, { tipo, id, nova: pega(v, ''), existente: v.existente, nova2: pega(v, '2'), existente2: v.existente2 }));
+  const us = unioesDe[id] || [];
+  const sel = tipo === 'filho' ? `<label>Com quem<select name="uniao">${us.map(u => `<option value="${esc(u)}">${esc(P[outro(U[u], id)] ? P[outro(U[u], id)].nome : 'Outro genitor não informado')}</option>`).join('')}<option value="">${us.length ? 'Outra pessoa, não informada' : 'Não informado (cadastre o cônjuge antes, se quiser)'}</option></select></label>` : '';
+  const cas = tipo === 'conjuge' ? '<label>Data do casamento<input name="data" placeholder="dd/mm/aaaa ou só o ano" autocomplete="off"></label>' : '';
+  const tit = { filho: 'Novo filho ou filha de ', conjuge: 'Cônjuge de ', irmao: 'Novo irmão ou irmã de ' }[tipo] + P[id].nome;
+  const c = campos('', vazio).replace('</label>', '</label>' + escolher(''));
+  abrir(tit, sel + c + cas, v => servidor('adicionarParente', codigo, { tipo, id, uniao: v.uniao, nova: pega(v, ''), existente: v.existente, data: v.data }));
+}
+function confirmar(titulo, texto, acao) {
+  abrir(titulo, `<p>${esc(texto)}</p>`, acao);
+  $('#janela .forte').textContent = 'Confirmar';
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.aba) { aba = d.aba; desenhar(); }
+  else if (d.ir) { e.preventDefault(); ir(d.ir); }
+  else if (d.add) formAdicionar(d.add);
+  else if (d.editar !== undefined) abrir('Editar', campos('', P[foco]), v => servidor('salvarPessoa', codigo, Object.assign({ id: foco }, pega(v, ''))));
+  else if (d.eu !== undefined) { eu = foco; guarda('arvore_eu', eu); servidor('definirEu', eu).catch(() => { }); desenhar(); recado('Pronto: agora a árvore mostra o parentesco com você.'); }
+  else if (d.remover !== undefined) confirmar('Remover ' + P[foco].nome, 'O cadastro sai da árvore. Isso não pode ser desfeito pela página.', () => { const id = foco; return servidor('removerPessoa', codigo, id); });
+  else if (d.juntar) { const x = d.juntar.split('|'); confirmar('Juntar os dois cadastros?', `${P[x[0]].nome}: os pais, cônjuges e filhos dos dois cadastros ficam em um só. Isso não pode ser desfeito pela página.`, () => servidor('mesclarPessoas', codigo, x[0], x[1])); }
+});
+window.addEventListener('DOMContentLoaded', iniciar);
+</script>

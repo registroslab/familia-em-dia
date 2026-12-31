@@ -1,0 +1,124 @@
+@font-face{font-family:Figtree;font-weight:400 700;font-display:swap;src:url(fontes/figtree.woff2) format('woff2')}
+@font-face{font-family:'Young Serif';font-weight:400;font-display:swap;src:url(fontes/young-serif.woff2) format('woff2')}
+:root{--fundo:#f4f8f0;--escuro:#12402f;--texto:#12301f;--suave:#4d6656;--cartao:#fff;--linha:#cfdfc9;--folha:#e3efdc;--sol:#f5b83d;--erro:#9b2c2c;--barra:0px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-wrap:break-word}
+button{touch-action:manipulation}
+
+/* ===== Cabeçalho e busca ===== */
+header{background:var(--escuro);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;border-bottom:4px solid var(--sol)}
+h1{font:400 28px/1.1 'Young Serif',Georgia,serif;margin:0}
+h2{font:400 26px/1.15 'Young Serif',Georgia,serif;margin:0}
+h3{font-size:16px;margin:0 0 10px;color:var(--suave);font-weight:600}
+.busca{position:relative;flex:1 1 280px;max-width:640px}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;background:#fff;color:var(--texto);min-height:44px}
+textarea{resize:vertical}
+input:disabled{background:var(--fundo);color:var(--suave)}
+#achados{position:absolute;z-index:20;top:100%;left:0;right:0;margin-top:4px;background:#fff;color:var(--texto);border-radius:10px;box-shadow:0 8px 28px #0004;max-height:60vh;overflow:auto}
+#achados p{margin:0;padding:12px 14px}
+#achados button,.lista button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:10px 14px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+#achados button:hover,.lista button:hover{background:var(--folha)}
+small{color:var(--suave);font-size:14px}
+
+/* ===== Abas: em cima no computador, embaixo no celular ===== */
+nav{display:flex;background:#fff;border-bottom:1px solid var(--linha);padding:0 12px}
+nav button{display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:600 16px Figtree,system-ui,sans-serif;color:var(--suave);cursor:pointer;white-space:nowrap}
+nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.ativa{color:var(--escuro);border-color:var(--sol)}
+main{width:100%;padding:20px}
+
+/* ===== Cartões ===== */
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.p{background:var(--cartao);border:1px solid var(--linha);border-radius:22px 6px 22px 6px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:64px;width:100%}
+.p:hover{border-color:var(--escuro)}
+.p b{display:block;line-height:1.25;font-weight:600}
+.p.eu{background:var(--sol)}.p.eu small{color:var(--texto)}
+.p.vaga{border-style:dashed;color:var(--suave);background:none}
+.foco{background:var(--escuro);color:#fff;border-radius:30px 8px 30px 8px;padding:20px 22px}
+.foco small{color:#d5e8d0;font-size:15px}
+.foco p{margin:8px 0 0}
+.laco{color:var(--sol);font-weight:600}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bt{font:600 15px Figtree,system-ui,sans-serif;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid var(--linha);background:#fff;color:var(--escuro);cursor:pointer}
+.bt.forte{background:var(--sol);border-color:var(--sol);color:var(--texto)}
+.bt.perigo{color:var(--erro)}
+.bt:disabled{opacity:.55;cursor:default}
+.casal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-bottom:12px}
+.familia{border-top:1px solid var(--linha);margin-top:22px;padding-top:18px}
+.familia .casal:last-child{margin-bottom:0}
+.aviso{color:var(--suave);max-width:70ch}
+
+/* ===== Janela e recado ===== */
+dialog{border:0;border-radius:16px;padding:22px;width:min(520px,calc(100vw - 24px));max-height:92vh;max-height:92dvh;overflow:auto;color:var(--texto)}
+dialog::backdrop{background:#0a2a1ecc}
+dialog label{display:block;margin-top:12px;font-weight:600;font-size:15px}
+dialog label :is(input,select,textarea){margin-top:4px;font-weight:400;font-size:16px}
+fieldset{border:1px solid var(--linha);border-radius:10px;margin:14px 0 0;padding:4px 14px 14px}
+legend{font-weight:600;padding:0 6px}
+.lista{border:1px solid var(--linha);border-radius:8px;margin-top:4px;max-height:200px;overflow:auto}
+.lista p{margin:8px 14px}
+.erro{color:var(--erro);font-weight:600;margin:12px 0 0}
+#recado{position:fixed;left:50%;bottom:calc(20px + var(--barra));transform:translateX(-50%);background:var(--texto);color:#fff;padding:11px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;width:max-content;max-width:92vw}
+#recado.on{opacity:1}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+
+/* ===== Celular ===== */
+@media(max-width:759px){
+  :root{--barra:calc(62px + env(safe-area-inset-bottom))}
+  main{padding:16px 16px calc(20px + var(--barra))}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:15;height:var(--barra);padding:0 2px env(safe-area-inset-bottom);border:0;border-top:1px solid var(--linha)}
+  nav button{flex:1 1 auto;flex-direction:column;justify-content:center;gap:3px;padding:4px 1px;font-size:11.5px;border-bottom:0;border-top:3px solid transparent}
+  .casal:not(.unica){grid-template-columns:1fr 1fr}
+}
+
+/* ===== Computador: a pessoa de um lado, a família do outro ===== */
+@media(min-width:1000px){
+  header{padding-left:28px;padding-right:28px}
+  nav{padding:0 14px}
+  main{padding:24px 28px}
+  .painel{display:grid;grid-template-columns:minmax(360px,2fr) 3fr;gap:32px;align-items:start}
+  .painel .familia:first-child{border-top:0;margin-top:0;padding-top:0}
+}
+@media(prefers-reduced-motion:reduce){#recado{transition:none}}
+
+/* ===== Aparelho, entrada e aviso de conexão ===== */
+#aparelho{flex:none;margin-left:auto;width:44px;height:44px;padding:10px;border-radius:8px;border:1px solid #ffffff55;background:none;color:#fff;cursor:pointer}
+#aparelho svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.desligado :is(nav,.busca,#aparelho){display:none}
+.entrada{max-width:460px}
+.entrada label{display:block;margin-top:14px;font-weight:600}
+.entrada label input{margin-top:4px;font-weight:400}
+#situacao{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#fdf1d3;border-bottom:1px solid var(--sol);padding:8px 20px;font-size:15px}
+#situacao .bt{padding:6px 12px}
+
+/* ===== Descendentes e Revisar ===== */
+details{border-left:2px solid var(--linha);padding-left:14px;margin:4px 0 4px 6px}
+summary{cursor:pointer;padding:6px 0;min-height:36px}
+.link{background:none;border:0;padding:4px 0;font:inherit;color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--linha);text-underline-offset:3px;cursor:pointer;text-align:left}
+.folha{margin:4px 0 4px 22px;padding:6px 0}
+.colunas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:10px}
+.item{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.par{flex:1 1 260px;display:grid;gap:10px}
+
+/* ===== Organograma ===== */
+.guia{margin:0 0 10px}
+#quadro{position:relative;height:max(420px,calc(100dvh - 235px));overflow:hidden;background:#fff;border:1px solid var(--linha);border-radius:14px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#quadro.arrasta{cursor:grabbing}
+#folha{position:absolute;left:0;top:0;transform-origin:0 0}
+#folha svg{display:block}
+.lupa{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.lupa button{width:44px;height:44px;border-radius:10px;border:1px solid var(--linha);background:#fff;color:var(--escuro);font:700 20px Figtree,system-ui,sans-serif;cursor:pointer}
+#ficha{position:absolute;left:12px;right:12px;bottom:12px;max-width:520px;background:#fff;border-radius:12px;box-shadow:0 6px 24px #0004;padding:14px 16px;z-index:6;cursor:default}
+#ficha .acoes{margin-top:10px}
+.fatia{cursor:pointer}
+.fatia:hover path{opacity:.8}
+.fatia:focus-visible{outline:none}
+.fatia:focus-visible path{stroke:var(--texto);stroke-width:4}
+.fatia text{font-family:Figtree,system-ui,sans-serif;pointer-events:none}
+@media(max-width:759px){
+  header{gap:12px}
+  .busca{order:3;flex-basis:100%}
+  #situacao{padding:8px 16px}
+  #quadro{height:max(320px,calc(100dvh - 228px - var(--barra)))}
+}

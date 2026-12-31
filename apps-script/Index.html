@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<?!= include('Stylesheet'); ?>
+</head>
+<body>
+<header>
+  <h1>Família em Dia</h1>
+  <div class="busca">
+    <input id="busca" type="search" placeholder="Buscar pessoa pelo nome" aria-label="Buscar pessoa pelo nome" autocomplete="off">
+    <div id="achados" hidden></div>
+  </div>
+</header>
+<nav>
+  <button data-aba="familia" class="ativa">Família</button>
+  <button data-aba="organograma">Organograma</button>
+  <button data-aba="acima">Antepassados</button>
+  <button data-aba="abaixo">Descendentes</button>
+  <button data-aba="revisar">Revisar</button>
+</nav>
+<main id="tela"><p class="aviso">Carregando a árvore…</p></main>
+<dialog id="janela"></dialog>
+<div id="recado" role="status"></div>
+<?!= include('JavaScript'); ?>
+<?!= include('Organograma'); ?>
+</body>
+</html>
