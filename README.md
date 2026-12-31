@@ -3,7 +3,7 @@
 Aplicativo pessoal de árvore genealógica.
 
 - `apps-script/`: página atual e regras do servidor (Google Apps Script)
-- `app/`: aplicativo novo, feito na Fase 3. Ainda não publicado
+- `app/`: aplicativo novo, publicado em https://registroslab.github.io/familia-em-dia/
 - `docs/`: plano e formato dos dados
 - `testes/`: testes com uma família fictícia
 

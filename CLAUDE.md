@@ -4,7 +4,7 @@ Aplicativo pessoal da árvore genealógica: consultar, completar e descobrir par
 
 ## Situação
 
-- **Hoje (v1.5 publicada; v1.6 pronta aqui, falta enviar ao Google):** página da web em Apps Script (`apps-script/`), com os dados numa planilha Google particular, e a API que o aplicativo vai usar. Já está publicada. O aplicativo novo está pronto em `app/`, ainda não publicado. Fases 1 a 3 concluídas; a próxima é a 4.
+- **Hoje (v1.6):** página da web em Apps Script (`apps-script/`), com os dados numa planilha Google particular, e a API que o aplicativo vai usar. Já está publicada. O aplicativo novo está no ar em https://registroslab.github.io/familia-em-dia/ e é publicado sozinho quando `app/` muda no `main`. Fases 1 a 4 concluídas.
 - **Meta:** aplicativo instalável no celular e no computador (PWA), com a interface em `app/`, no GitHub Pages. Este repositório é público. O Apps Script passa a ser só a API. A planilha continua sendo o lugar dos dados.
 - O caminho está em `docs/plano.md`, dividido em fases. Faça uma fase por vez e pare no fim de cada uma para o dono conferir.
 

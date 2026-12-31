@@ -267,3 +267,14 @@ test('texto em formato inválido é recusado', () => {
   }
   assert.deepEqual(s.gravou, []);
 });
+
+test('API: os nomes dos livros vêm da propriedade, e trocar um nome muda a versão', () => {
+  const s = criarServidor({ dono: false }), pedir = acao => s.api({ acao, codigo: LER }).valor;
+  const antes = pedir('versao');
+  assert.deepEqual(pedir('dados').livros, ['Livro Azul', 'Livro Verde']);
+  assert.equal(pedir('dados').versao, antes);
+  s.props.LIVROS = 'Livro Novo|Livro Verde';
+  assert.notEqual(pedir('versao'), antes);
+  s.props.LIVROS = '';
+  assert.deepEqual(pedir('dados').livros, []);
+});

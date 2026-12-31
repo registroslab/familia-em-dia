@@ -198,7 +198,7 @@ function atender_(texto) { // + NOVO
  * O contador muda na hora; a data do arquivo cobre o que for editado direto na planilha.
  */ // + NOVO
 function versao_() { // + NOVO
-  return (prop_(CONFIG.PROP_VERSAO) || '0') + '.' + DriveApp.getFileById(planilha_().getId()).getLastUpdated().getTime();
+  return (prop_(CONFIG.PROP_VERSAO) || '0') + '.' + DriveApp.getFileById(planilha_().getId()).getLastUpdated().getTime() + '.' + livros_().join('|'); // trocar o nome de um livro também conta // + NOVO
 }
 
 /** Cria códigos novos de leitura e edição. Os antigos deixam de valer. Rode pelo editor. */ // + NOVO

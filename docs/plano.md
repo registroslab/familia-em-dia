@@ -48,7 +48,7 @@ O app no GitHub só consegue chamar a API se o acesso for "Qualquer pessoa". A p
 
 ## Fase 3: aplicativo
 
-**Concluída em 30/12/2026.** Conferida com a planilha. A instalação e o teste num celular de verdade ficam para a Fase 4, porque dependem do endereço publicado.
+**Concluída em 30/12/2026.** Conferida com a planilha. A instalação e o teste no celular ficaram para a Fase 4.
 
 > Faça a Fase 3 do docs/plano.md, começando pela tela Família com os dados fictícios. Me mostre antes de seguir para as outras.
 
@@ -64,6 +64,8 @@ O app no GitHub só consegue chamar a API se o acesso for "Qualquer pessoa". A p
 **Conferir:** no celular e no computador, com dados fictícios e depois com a planilha.
 
 ## Fase 4: publicar
+
+**No ar desde 31/12/2026,** instalado e conferido no celular. Servidor na v1.6, com os nomes dos livros na propriedade `LIVROS`.
 
 > Faça a Fase 4 do docs/plano.md.
 
